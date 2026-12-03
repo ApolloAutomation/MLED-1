@@ -30,6 +30,8 @@ jobs:
           node-version-file: '.nvmrc'
           cache: 'npm'
       - run: npm ci
+      - name: Apollo UI tests
+        run: node --test apollo/tests/*.test.js
       - uses: actions/setup-python@v7
         with:
           python-version: '3.12'
