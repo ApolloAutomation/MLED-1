@@ -18,7 +18,17 @@ AGENTS.md and .github/copilot-instructions.md.
   publishes them into wled's fork network). Never run `gh repo fork` or
   `gh pr create -R wled/WLED` from this clone; both offer to create a public fork.
 - AGENTS.md says pull requests target upstream's `main`. Here, pull requests target this
-  repository's `main`.
+  repository's `beta` (see Branches below).
+
+## Branches
+
+- `beta`: where changes land first for testing on hardware. Feature, fix and upstream
+  cherry-pick PRs target `beta`; each PR's CI run uploads `MLED-1_full_install.bin` to
+  flash for testing.
+- `main`: the released firmware. It only takes a `beta` -> `main` PR once beta is tested
+  (and docs-only or CI-only fixes that cannot wait). Release tags go on `main` only.
+- Both branches change only through PRs with merge commits; neither may be force-pushed
+  or deleted.
 
 ## Local clone setup (do this in every clone)
 
@@ -42,7 +52,7 @@ AGENTS.md and .github/copilot-instructions.md.
 ## Taking upstream changes
 
 - Merge an upstream release tag (for example `refs/remotes/wled-tags/v16.0.2`) on a sync
-  branch, then open a PR into `main`. Never merge upstream `main` (17.0.0-dev on ESP-IDF 5)
+  branch, then open a PR into `beta`. Never merge upstream `main` (17.0.0-dev on ESP-IDF 5)
   or the `16_x` branch tip; single fixes from 16_x come in as `git cherry-pick -x`.
 - Merge commits only (squash and rebase are disabled): squashing a sync rewrites upstream
   history and breaks the next 3-way merge.
@@ -53,7 +63,7 @@ AGENTS.md and .github/copilot-instructions.md.
 - On every sync, update the WLED version in NOTICE and the README header.
 - On every sync, diff esp32dev_8M's inherited lib_deps against the pinned list in
   `[env:apollo_mled1]` and re-pin anything upstream changed (DECISIONS MLED-D8).
-- Never rebase or force-push `main`.
+- Never rebase or force-push `main` or `beta`.
 
 ## Building and shipping
 
