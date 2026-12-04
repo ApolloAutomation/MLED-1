@@ -18,6 +18,11 @@
 			}
 			window.open(getURL("/update?revert"),"_self");
 		}
+		// Apollo MLED-1: download.wled.me lacks this repo's assets
+		function fwURL(repo, asset) {
+			if (repo.toLowerCase() === 'apolloautomation/mled-1') return 'https://apolloautomation.github.io/MLED-1/firmware/' + encodeURIComponent(asset.name);
+			return asset.browser_download_url.replace(/^https?:\/\/[^/]+/, 'https://download.wled.me');
+		}
 		function GetV() {
 			// Fetch device info via JSON API instead of compiling it in
 			fetch(getURL('/json/info'))
@@ -41,7 +46,7 @@
 								const suffix = `_${ver}_${data.release}.bin`;
 								const asset = gh.assets.find(a => a.name.endsWith(suffix));
 								if (asset) {
-									const binUrl = asset.browser_download_url.replace(/^https?:\/\/[^/]+/, 'https://download.wled.me');
+									const binUrl = fwURL(data.repo, asset);
 									const el = document.querySelector('.release-name');
 									el.innerHTML = `<a href="${binUrl}">${data.release}</a>`;
 								}
@@ -102,10 +107,12 @@
 					return;
 				}
 				status.textContent = `Downloading ${asset.name} (${Math.round(asset.size/1024)} KB)...`;
-				const fwUrl = asset.browser_download_url.replace(/^https?:\/\/[^/]+/, 'https://download.wled.me');
+				const fwUrl = fwURL(info.repo, asset);
 				const fwResp = await fetch(fwUrl);
 				if (!fwResp.ok) throw new Error(`Download failed: ${fwResp.status}`);
 				const blob = await fwResp.blob();
+				// Apollo: reject truncated or mismatched downloads
+				if (blob.size !== asset.size) throw new Error(`Size mismatch: got ${blob.size}, expected ${asset.size}`);
 				const file = new File([blob], asset.name, {type: 'application/octet-stream'});
 				const dt = new DataTransfer();
 				dt.items.add(file);
