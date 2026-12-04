@@ -40,8 +40,10 @@ static constexpr bool validatePinsAndTypes(const unsigned* types, unsigned numTy
 //simple macro for ArduinoJSON's or syntax
 #define CJSON(a,b) a = b | a
 
-static inline void getStringFromJson(char* dest, const char* src, size_t len) {
-  if (src != nullptr) strlcpy(dest, src, len);
+static inline void getStringFromJson(char* dest, const char* src, size_t len, bool trim = false) {
+  if (src == nullptr) return;
+  strlcpy(dest, src, len);
+  if (trim) trimString(dest); // optinal: remove leading and trailing spaces
 }
 
 bool deserializeConfig(JsonObject doc, bool fromFS) {
@@ -52,10 +54,10 @@ bool deserializeConfig(JsonObject doc, bool fromFS) {
   long vid = doc[F("vid")] | VERSION; // 2605010 note: "vid" can be used to detect an update from older versions but only on first call, it is written to the new VID after buses are initialized
 
   JsonObject id = doc["id"];
-  getStringFromJson(cmDNS, id[F("mdns")], 33);
+  getStringFromJson(cmDNS, id[F("mdns")], 33, true); // remove leading/trailing spaces (fixes #5999)
   getStringFromJson(serverDescription, id[F("name")], 33);
 #ifndef WLED_DISABLE_ALEXA
-  getStringFromJson(alexaInvocationName, id[F("inv")], 33);
+  getStringFromJson(alexaInvocationName, id[F("inv")], 33, true);
 #endif
   CJSON(simplifiedUI, id[F("sui")]);
 
@@ -239,7 +241,7 @@ bool deserializeConfig(JsonObject doc, bool fromFS) {
       uint16_t freqkHz = elm[F("freq")] | 0;  // will be in kHz for DotStar and Hz for PWM
       uint8_t AWmode = elm[F("rgbwm")] | RGBW_MODE_MANUAL_ONLY;
       uint8_t maPerLed = elm[F("ledma")] | LED_MILLIAMPS_DEFAULT;
-      uint16_t maMax = elm[F("maxpwr")] | (ablMilliampsMax * length) / total; // rough (incorrect?) per strip ABL calculation when no config exists
+      uint16_t maMax = elm[F("maxpwr")] | (total > 0 ? (ablMilliampsMax * length) / total : ablMilliampsMax); // rough (incorrect?) per strip ABL calculation when no config exists
       // To disable brightness limiter we either set output max current to 0 or single LED current to 0 (we choose output max current)
       if (Bus::isPWM(ledType) || Bus::isOnOff(ledType) || Bus::isVirtual(ledType)) { // analog and virtual
         maPerLed = 0;
