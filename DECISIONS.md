@@ -95,6 +95,14 @@ must allow tags matching `v*` as well as main; a tag ruleset on `v*` (no deletio
 no updates). Manual redeploy:
 `gh workflow run apollo-mled1-pages.yml -R ApolloAutomation/MLED-1 --ref main -f tag=v16.0.1`
 
+### MLED-D12. Second release is 16.0.2 (Justin, 2026-12-04)
+Apollo's own releases on the same WLED base bump the patch number: 16.0.2 is Apollo's
+build on WLED 16.0.1 plus the 16_x fixes, Auto update, licence notices and tooling updates.
+A suffix like 16.0.1-1 was rejected because semver ranks it below 16.0.1, so Home Assistant
+and the update page would not offer it. The device reports 16.0.2; NOTICE and the README
+still name the WLED base (16.0.1). If upstream ships 16.0.2, Apollo's next release on that
+base takes the next free patch number.
+
 ### MLED-D11. beta branch for hardware testing (2026-12-03)
 Created `beta` from main (bc9b2552). Changes land in beta through PRs first; each PR's CI
 run uploads a flashable MLED-1_full_install.bin. Tested beta merges to main through a
@@ -108,7 +116,6 @@ also run for beta.
   rating (currently stock: WS2812B, 30 LEDs, 850 mA).
 - AudioReactive: compiled in (inherited from esp32dev_8M). It links arduinoFFT (GPL-3.0).
   Drop it if the board has no microphone, or keep it and add the GPL written offer.
-- Version form for a second release on the same WLED base (MLED-D9).
 - WLED's in-device Auto update reads api.github.com releases for WLED_REPO (reachable
   since the repo went public) and downloads through download.wled.me, which appears to
   serve only the wled/WLED fork network (probed 2026-11-13). Patch update.htm to Apollo's
