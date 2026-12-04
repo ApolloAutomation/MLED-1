@@ -46,6 +46,9 @@ jobs:
           fi
       - name: Resolved libraries
         run: pio pkg list -e apollo_mled1
+      # Licences of everything in firmware.map
+      - name: Third-party notices
+        run: python apollo/third_party_notices.py -e apollo_mled1 -o .pio/build/apollo_mled1/THIRD_PARTY_NOTICES.txt
       # Factory image: flash at 0x0 after full erase
       - name: Merge factory image
         run: |
@@ -71,6 +74,7 @@ jobs:
             .pio/build/apollo_mled1/MLED-1_full_install.bin
             .pio/build/apollo_mled1/WLED_*_Apollo_MLED-1.bin
             .pio/build/apollo_mled1/SHA256SUMS.txt
+            .pio/build/apollo_mled1/THIRD_PARTY_NOTICES.txt
             .pio/build/apollo_mled1/firmware.bin
             .pio/build/apollo_mled1/firmware.elf
             .pio/build/apollo_mled1/firmware.map
@@ -104,7 +108,9 @@ jobs:
           name: apollo_mled1-${{ github.sha }}
           path: out
       - name: Verify checksums
-        run: cd out && sha256sum -c SHA256SUMS.txt
+        run: |
+          cd out && sha256sum -c SHA256SUMS.txt
+          test -s THIRD_PARTY_NOTICES.txt
       - name: Create GitHub release
         env:
           GH_TOKEN: ${{ github.token }}
@@ -117,6 +123,7 @@ jobs:
             echo
             echo "- \`MLED-1_full_install.bin\`: full image, flash at 0x0 (web installer: https://apolloautomation.github.io/MLED-1/)"
             echo "- \`$ota\`: app only, for the WLED update page"
+            echo "- \`THIRD_PARTY_NOTICES.txt\`: licences of the third-party code in this firmware"
             echo
             echo "A modified version of WLED, licensed EUPL-1.2. Source: https://github.com/$GITHUB_REPOSITORY/tree/$TAG (see NOTICE)."
             echo
@@ -126,7 +133,7 @@ jobs:
           } > notes.md
           gh release create "$TAG" --repo "$GITHUB_REPOSITORY" --verify-tag \
             --title "Apollo MLED-1 firmware $version" --notes-file notes.md \
-            out/MLED-1_full_install.bin "out/$ota" out/SHA256SUMS.txt
+            out/MLED-1_full_install.bin "out/$ota" out/SHA256SUMS.txt out/THIRD_PARTY_NOTICES.txt
 
   pages:
     needs: release
