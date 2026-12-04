@@ -28,6 +28,7 @@ reviews:
     enabled: true
     base_branches:
       - main
+      - beta
       - 16_x
       - 0_15_x
       - V5

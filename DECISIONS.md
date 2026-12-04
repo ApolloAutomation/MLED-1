@@ -95,6 +95,13 @@ must allow tags matching `v*` as well as main; a tag ruleset on `v*` (no deletio
 no updates). Manual redeploy:
 `gh workflow run apollo-mled1-pages.yml -R ApolloAutomation/MLED-1 --ref main -f tag=v16.0.1`
 
+### MLED-D11. beta branch for hardware testing (2026-12-03)
+Created `beta` from main (bc9b2552). Changes land in beta through PRs first; each PR's CI
+run uploads a flashable MLED-1_full_install.bin. Tested beta merges to main through a
+beta -> main PR; release tags stay on main (MLED-D9). The org ruleset "Force PR, No Bypass"
+already covers refs/heads/beta (PRs only, no force-push, no deletion). CI and CodeRabbit
+also run for beta.
+
 ## Open decisions (before the first retail release)
 
 - LED defaults: LED type, colour order, default pixel count, and ABL milliamps from the PSU
@@ -102,10 +109,10 @@ no updates). Manual redeploy:
 - AudioReactive: compiled in (inherited from esp32dev_8M). It links arduinoFFT (GPL-3.0).
   Drop it if the board has no microphone, or keep it and add the GPL written offer.
 - Version form for a second release on the same WLED base (MLED-D9).
-- WLED's in-device Auto update reads api.github.com releases for WLED_REPO (404 while the
-  repo is private) and downloads through download.wled.me, which appears to serve only the
-  wled/WLED fork network (probed 2026-11-13). Patch update.htm to Apollo's Pages, or hide
-  the button. Release assets now match the name it looks for (MLED-D9); the
+- WLED's in-device Auto update reads api.github.com releases for WLED_REPO (reachable
+  since the repo went public) and downloads through download.wled.me, which appears to
+  serve only the wled/WLED fork network (probed 2026-11-13). Patch update.htm to Apollo's
+  Pages, or hide the button. Release assets match the name it looks for (MLED-D9); the
   download.wled.me rewrite is what still blocks it.
 - Captive portal: keep upstream behaviour (popup guides setup) or port M-1 D22.
 - apBehavior and a recommended AP password or settings PIN after setup.
@@ -115,5 +122,7 @@ no updates). Manual redeploy:
   Timezone library (CC BY-SA 3.0) licence question for counsel.
 - Factory QC script: read /json/cfg and assert pin 13, SSID and open AP without saving
   settings; log MAC, firmware SHA-256 and result per unit.
-- Launch: make repo public, one-time Pages setup (MLED-D10), first release tag, installer
-  devices.json entry, FlashScripts pinned URL, Firmware Vault archive per release.
+- Launch: installer devices.json entry, FlashScripts pinned URL, Firmware Vault archive per
+  release. (Done: repo public 2026-11-18, Pages setup, first release v16.0.1 on 2026-11-18.)
+- Apollo code of conduct: WLED's CODE_OF_CONDUCT.md still names WLED's maintainer for
+  reports; an Apollo override (.github/CODE_OF_CONDUCT.md) needs a contact address.
